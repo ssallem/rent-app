@@ -13,7 +13,7 @@ const KINDS = ['06', '13', '39'];
 /** 임대로 사는 집이 아닌 것. 06에는 어린이집 운영자 모집이, 39에는 분양이 섞여 온다. */
 const NOT_RENT = /어린이집|분양/;
 /** 상시모집은 거의 한 해 전에 올라온 것도 아직 받고 있다. */
-const PAGE_SIZE = 200, MAX_PAGES = 20, LOOK_BACK_DAYS = 365, TRIES = 3;
+const PAGE_SIZE = 200, MAX_PAGES = 20, LOOK_BACK_DAYS = 365, TRIES = 8;
 /** 마감일을 모를 때 상태 글로 거른다. 문서에는 접수마감만 있지만 비슷한 말이 와도 끝난 공고로 본다. */
 const CLOSED = /마감|취소|종료/;
 const REGIONS = [
@@ -102,11 +102,12 @@ export const question = (key, kind, number, now) => new URLSearchParams({
   PAN_ST_DT: digits(plusDays(now, -LOOK_BACK_DAYS)), PAN_ED_DT: digits(now),
 });
 
-/** LH가 잠깐 멈추는 일이 있어 몇 번 더 물어본다. */
+/** 접속이 가끔 끊겨서 여러 번 물어본다. GitHub에서 세 번 내리 실패한 적이 있다(2026-12-25). */
 async function page(key, kind, number, now) {
   for (let left = TRIES - 1; ; left -= 1) {
     try { return await ask(question(key, kind, number, now)); } catch (error) {
       if (left === 0) throw error;
+      console.log(`다시 물어봅니다(${kind}, ${left}번 남음): ${error.message} ${error.cause?.code ?? ''}`);
       await new Promise((done) => setTimeout(done, 5_000));
     }
   }
