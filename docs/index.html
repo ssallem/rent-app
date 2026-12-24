@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>넣을집 – 내 조건에 맞는 집에만 불이 켜져요</title>
+<meta name="description" content="LH 임대주택 공고를 내 소득·자산과 맞대어 보는 안드로이드 앱 넣을집을 소개해요. 정부나 LH가 만든 앱이 아니에요.">
+<meta name="theme-color" content="#15212C">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/wanted-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./css/base.css">
+<link rel="stylesheet" href="./css/demo.css">
+<link rel="stylesheet" href="./css/story.css">
+<link rel="modulepreload" href="./vendor/three/three.core.min.js">
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
+<script type="module" src="./js/main.js"></script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="top">
+  <p class="brand"><svg viewBox="0 0 56 50" aria-hidden="true"><use href="#mark"/></svg>넣을집</p>
+  <p class="state">안드로이드 앱 · 준비 중</p>
+</header>
+
+<main>
+<section class="demo" data-scene="village" data-view="village" aria-labelledby="demo-title">
+  <div class="intro">
+    <h1 id="demo-title">내 조건에 맞는 집에만 불이 켜져요</h1>
+    <p class="lead">LH 임대주택 공고를 내 소득·자산과 맞대어 봐요. <span class="do">숫자를 바꿔 보세요.</span></p>
+  </div>
+
+  <div class="frame">
+    <svg class="flat-village" viewBox="0 0 400 330" role="img" aria-label="집 열 채가 있는 밤 동네. 네 채는 불이 환하고, 세 채는 반만 켜졌고, 세 채는 꺼져 있어요.">
+      <defs>
+        <symbol id="mark" viewBox="-28 -48 56 50" overflow="visible">
+          <path class="wall" d="M-18 0V-23L0-39 18-23V0Z"/>
+          <path class="roof" d="M-25-21.500 0-44 25-21.500 21.500-17 0-36.500-21.500-17Z"/>
+          <g class="lamp-a"><rect x="-13" y="-19" width="13" height="12" rx="1.500"/></g>
+          <g class="lamp-b"><rect x="4" y="-16" width="9" height="16" rx="1.500"/><circle cy="-28" r="3.200"/></g>
+        </symbol>
+      </defs>
+      <g class="land"><path d="M40 330V160Q40 120 90 118H310Q360 120 360 160V330Z"/><path d="M12 330V218Q12 196 60 194H345Q388 196 388 218V330Z"/><path d="M0 330V296Q0 274 40 272H360Q400 274 400 296V330Z"/></g>
+      <use href="#mark" x="48" y="280" width="56" height="50" data-lit="NO"/>
+      <use href="#mark" x="172" y="280" width="56" height="50" data-lit="OK"/>
+      <use href="#mark" x="296" y="280" width="56" height="50" data-lit="HOLD"/>
+      <use href="#mark" x="110" y="222" width="56" height="50" data-lit="OK"/>
+      <use href="#mark" x="234" y="222" width="56" height="50" data-lit="NO"/>
+      <use href="#mark" x="52" y="146" width="56" height="50" data-lit="HOLD"/>
+      <use href="#mark" x="170" y="146" width="56" height="50" data-lit="HOLD"/>
+      <use href="#mark" x="288" y="146" width="56" height="50" data-lit="OK"/>
+      <use href="#mark" x="118" y="70" width="56" height="50" data-lit="NO"/>
+      <use href="#mark" x="222" y="70" width="56" height="50" data-lit="OK"/>
+    </svg>
+  </div>
+
+  <p class="hint">집 하나가 예시 공고 하나예요. 눌러 보세요.</p>
+
+  <div class="panel">
+    <form class="me" aria-label="내 조건" autocomplete="off">
+      <fieldset class="people">
+        <legend>함께 사는 가족 <output id="people-now">4명</output></legend>
+        <div class="seven" id="people"></div>
+      </fieldset>
+      <div class="slide">
+        <label for="income">가족 월 소득 합계</label><output for="income" id="income-now">900만 원</output>
+        <input type="range" id="income" min="0" max="1500" step="10" value="900">
+      </div>
+      <details class="more">
+        <summary><span id="more-now"><span>신혼부부</span><span>자산 1억 2,000만 원</span><span>차 없음</span><span>집 없음</span></span></summary>
+        <fieldset class="kind">
+          <legend>나는</legend>
+          <div class="picks" id="kind"></div>
+        </fieldset>
+        <div class="slide">
+          <label for="asset">총자산 (빚은 빼고)</label><output for="asset" id="asset-now">1억 2,000만 원</output>
+          <input type="range" id="asset" min="0" max="60000" step="500" value="12000">
+        </div>
+        <div class="slide">
+          <label for="car">자동차 값</label><output for="car" id="car-now">없음</output>
+          <input type="range" id="car" min="0" max="8000" step="100" value="0">
+        </div>
+        <label class="own"><input type="checkbox" id="house"><span>나나 함께 사는 가족에게 집이 있어요</span></label>
+      </details>
+    </form>
+
+    <div class="answer">
+      <p class="result" id="result">예시 공고 10건 중 <b>4건</b>이 기준에 맞아요</p>
+      <ul class="key">
+        <li data-lit="OK"><svg viewBox="0 0 56 50" aria-hidden="true"><use href="#mark"/></svg><span>기준에 맞아요</span><b>4</b></li>
+        <li data-lit="HOLD"><svg viewBox="0 0 56 50" aria-hidden="true"><use href="#mark"/></svg><span>확인이 필요해요</span><b>3</b></li>
+        <li data-lit="NO"><svg viewBox="0 0 56 50" aria-hidden="true"><use href="#mark"/></svg><span>안 돼요</span><b>3</b></li>
+      </ul>
+      <button type="button" class="go" id="visit">맞는 집 보기</button>
+      <p class="fine">여기 넣은 값은 이 화면 밖으로 나가지 않아요.</p>
+    </div>
+  </div>
+
+  <div class="notice" id="notice" hidden>
+    <p class="tag">예시 공고 · <span id="notice-type"></span></p>
+    <h2 id="notice-name" tabindex="-1"></h2>
+    <p class="verdict" id="notice-verdict"><svg viewBox="0 0 56 50" aria-hidden="true"><use href="#mark"/></svg><b></b></p>
+    <p class="why" id="notice-why"></p>
+    <dl class="checks" id="notice-checks"></dl>
+    <div class="turns">
+      <button type="button" class="go small" id="next">다음 집</button>
+      <button type="button" class="ghost small" id="back">동네로 돌아가기</button>
+    </div>
+  </div>
+
+  <ul class="doors" id="doors" aria-label="예시 공고"></ul>
+  <p class="unseen" role="status" id="say"></p>
+</section>
+
+<section class="scene arrive" data-scene="arrive" aria-labelledby="arrive-title">
+  <div class="words">
+    <h2 id="arrive-title">새 집이 생기면 알려 드려요</h2>
+    <p>내 조건에 맞는 새 공고가 뜨면 휴대폰이 알려 줘요. 알림을 켜 두면 마감 3일 전, 1일 전에도요.</p>
+  </div>
+  <div class="frame"></div>
+  <div class="bell" id="bell">
+    <p class="tag">알림 예시</p>
+    <ol>
+      <li><svg viewBox="0 0 56 50" aria-hidden="true"><use href="#mark"/></svg><p><b>기준에 맞는 새 공고</b><span id="bell-name">새솔터 통합공공임대</span></p></li>
+      <li><svg viewBox="0 0 56 50" aria-hidden="true"><use href="#mark"/></svg><p><b>마감 3일 전이에요</b><span id="bell-late">새솔터 통합공공임대</span></p></li>
+    </ol>
+    <p class="quiet" hidden>지금 넣은 조건에 맞는 공고가 없으면 불도 알림도 켜지지 않아요.</p>
+  </div>
+</section>
+
+<section class="scene above" data-scene="above" aria-labelledby="above-title">
+  <div class="frame"></div>
+  <div class="words">
+    <h2 id="above-title">내 조건은 휴대폰 안에만 있어요</h2>
+    <p>불빛은 그 집 앞마당까지만 가요. 내 소득과 자산도 휴대폰에만 저장하고 밖으로 보내지 않아요. 회원 가입도 없어요.</p>
+    <p class="fine">앱에는 Google 광고가 나와요. 광고를 위해 Google이 모으는 정보는 처리방침에 따로 적었어요.</p>
+    <p><a class="ghost" href="./privacy/">개인정보처리방침 보기</a></p>
+  </div>
+</section>
+
+<section class="scene morning" data-scene="morning" aria-labelledby="morning-title">
+  <div class="facts">
+    <div>
+    <h2 id="morning-title">정부나 LH가 만든 앱이 아니에요</h2>
+    <p class="big">결과는 참고용이에요. 실제 자격은 공고문과 기관 심사로 정해져요. 사는 지역이나 청약통장 같은 조건은 따로 확인해야 해요.</p>
+    </div>
+    <dl class="sources">
+      <div><dt>공고 출처</dt><dd><a href="https://www.data.go.kr/data/15058530/openapi.do" rel="noreferrer">한국토지주택공사 분양임대공고문 조회 서비스</a><span>공공데이터포털 data.go.kr</span></dd></div>
+      <div><dt>자격 기준 출처</dt><dd><a href="https://www.myhome.go.kr" rel="noreferrer">마이홈</a><span>myhome.go.kr · 2026년도 기준</span></dd></div>
+      <div><dt>신청하는 곳</dt><dd><a href="https://apply.lh.or.kr" rel="noreferrer">LH 청약플러스</a><span>apply.lh.or.kr · 넣을집에서는 신청하지 않아요</span></dd></div>
+    </dl>
+  </div>
+  <div class="frame"></div>
+  <footer>
+    <p><b>넣을집</b> Vravio Inc · <a href="mailto:app@binah.team">app@binah.team</a></p>
+    <p><a href="./privacy/">개인정보처리방침</a> <a href="./fonts/OFL.txt">Wanted Sans (OFL)</a> <a href="./vendor/three/LICENSE">three.js (MIT)</a></p>
+  </footer>
+</section>
+</main>
+</body>
+</html>

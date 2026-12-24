@@ -1,0 +1,152 @@
+/* 첫 화면: 동네와 내 조건 */
+.demo{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:64px 0 0}
+.intro{padding:6px var(--edge) 0}
+.intro .lead{display:none}
+.demo .frame{position:relative;flex:1 1 250px;min-height:236px;margin:24px var(--edge) 0}
+.demo .hint{padding:0 var(--edge) 10px;text-align:center}
+.panel{position:relative;padding:0 var(--edge) 28px;background:var(--night)}
+.panel::before,.notice::before{content:"";position:absolute;inset:-68px 0 100%;background:linear-gradient(#15212C00,#15212CD9 42%,var(--night) 92%);pointer-events:none}
+.hint{position:relative;z-index:3}
+.demo::before{content:"";position:absolute;inset:0 0 auto;height:130px;z-index:-1;background:linear-gradient(var(--night) 20%,#15212C00)}
+@media (max-width:599px){
+  .panel{display:flex;flex-direction:column}
+  .answer{display:contents}
+  .me{order:1;margin-top:14px}
+  .answer>:is(.go,.fine){order:2}
+  .answer>.go{margin-top:16px}
+  .answer>.result{position:sticky;top:0;z-index:2;margin:0 calc(var(--edge)*-1);padding:6px var(--edge) 4px;background:var(--night)}
+}
+
+.people{min-width:0}
+legend,.slide label{font-size:16px;font-weight:600;line-height:1.5}
+.people legend{display:flex;justify-content:space-between;align-items:baseline;padding:0;width:100%;margin-bottom:4px}
+output{font-weight:680;font-size:18px;letter-spacing:-.02em}
+.seven{display:grid;grid-template-columns:repeat(7,1fr);border-radius:6px;background:var(--night-paper)}
+.seven label,.picks label{position:relative;display:grid;place-items:center;min-height:44px;cursor:pointer;font-weight:600;border-radius:6px}
+.seven input,.picks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seven span,.picks span{display:grid;place-items:center;width:100%;height:100%;border-radius:6px;transition:background-color .16s}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.picks label{flex:1 1 28%;background:var(--night-paper)}
+.picks span{padding:0 13px;font-size:16px}
+:is(.seven,.picks) label:hover span{background:var(--night-rule)}
+:is(.seven,.picks) input:checked+span{background:var(--brand);color:var(--ink);font-weight:680}
+:is(.seven,.picks) input:focus-visible+span{outline:3px solid var(--night-ink);outline-offset:2px}
+
+.slide{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-top:12px}
+.slide input{grid-column:1/-1;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--fill:50%}
+.slide input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--brand) var(--fill),var(--night-rule) var(--fill))}
+.slide input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--brand) var(--fill),var(--night-rule) var(--fill))}
+.slide input::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-11px;border:0;border-radius:50%;background:var(--paper);box-shadow:0 0 0 5px var(--night)}
+.slide input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--paper);box-shadow:0 0 0 5px var(--night)}
+.slide input:focus-visible{outline-offset:-4px}
+
+.more{margin-top:2px;border-block:1px solid var(--night-rule)}
+.more summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;cursor:pointer;font-size:15px;line-height:1.45;color:var(--night-soft);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"바꾸기";flex:none;color:var(--night-ink);font-weight:640;text-decoration:underline;text-underline-offset:.22em}
+.more summary span span{white-space:nowrap}
+.more summary span span+span::before{content:" · "}
+.more[open] summary::after{content:"접기"}
+.more[open]{padding-bottom:10px}
+.kind legend{margin-bottom:6px}
+.own{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600;font-size:16px}
+.own input{appearance:none;flex:none;display:grid;place-items:center;width:26px;height:26px;margin:0;border:2px solid var(--night-soft);border-radius:6px;cursor:pointer}
+.own input:checked{border-color:var(--brand);background:var(--brand)}
+.own input:checked::before{content:"";width:14px;height:14px;background:var(--ink);clip-path:polygon(12% 48%,0 62%,38% 98%,100% 18%,86% 5%,36% 70%)}
+
+.answer{margin-top:14px}
+.result{font-size:20px;line-height:1.4;letter-spacing:-.02em;font-weight:560}
+.result b{font-size:1.25em;font-weight:720}
+.key{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:4px 10px;margin:8px 0 0;font-size:15px;line-height:1.35}
+.key li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 7px;color:var(--night-soft)}
+.key span{grid-area:2/1/3/3;white-space:nowrap}
+.key svg{flex:none;width:25px;height:23px}
+.key b{color:var(--night-ink);font-size:17px}
+.answer .go{width:100%}
+.answer .fine{margin-top:10px}
+
+/* 고른 집의 공고 */
+.notice{position:relative;padding:4px var(--edge) 22px;background:var(--night)}
+.notice h2{font-size:27px;outline:0}
+.notice h2:focus-visible{outline:0}
+.verdict{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:20px;line-height:1.4}
+.verdict svg{width:30px;height:27px}
+.why{margin-top:3px;color:var(--night-soft);font-size:16px;line-height:1.55}
+.checks{margin:10px 0 0;border-bottom:1px solid var(--night-rule)}
+.checks>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:7px 0 9px;border-top:1px solid var(--night-rule);font-size:16px;line-height:1.45}
+.checks dt{width:3.7em;color:var(--night-soft)}
+.checks dd{white-space:nowrap}
+.checks .mine{font-weight:680}
+.checks .limit{margin-left:auto;color:var(--night-soft)}
+.gauge{position:relative;width:100%;height:8px;margin-top:7px;border-radius:4px;background:var(--night-rule)}
+.gauge i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--brand);transition:width .35s ease-out}
+.gauge i+i{border-radius:0 4px 4px 0;background:repeating-linear-gradient(-45deg,var(--night-ink) 0 3px,#6B7F8D 3px 6px)}
+.gauge u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--night-ink)}
+.turns{display:flex;gap:10px;margin-top:16px}
+.turns>*{flex:1 1 auto}
+
+/* 집 위에 얹은 단추. 보이지 않지만 누르거나 탭 키로 갈 수 있다 */
+.doors{position:fixed;inset:0;z-index:1;pointer-events:none}
+.doors li{position:absolute;left:0;top:0}
+.doors button{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.doors span{position:absolute;left:50%;bottom:calc(100% - 4px);z-index:2;padding:6px 12px 7px;border-radius:6px;background:var(--night-ink);color:var(--ink);font-size:15px;line-height:1.35;white-space:nowrap;text-align:center;opacity:0;transform:translate(-50%,6px);transition:opacity .16s,transform .16s;pointer-events:none}
+.doors span b{display:block}
+.doors i{font-style:normal}
+@media (hover:hover){.doors button:hover span{opacity:1;transform:translate(-50%,0)}}
+.doors button:focus-visible span{opacity:1;transform:translate(-50%,0)}
+.demo:is([data-view=home],.passed) .doors{visibility:hidden}
+.panel{z-index:2}
+
+.demo[data-view=home] :is(.intro,.hint){display:none}
+@media (max-width:999px){.demo[data-view=home] .panel{display:none}.demo[data-view=home] .frame{min-height:220px;margin-top:0}}
+
+@media (min-width:600px){
+  .picks label{flex:1 1 auto}
+  .intro .lead{display:block;margin-top:8px}
+  .key{justify-content:start;gap:4px 28px;margin:10px 0 16px}
+  .key li{grid-template-columns:auto auto 1fr}
+  .key span{grid-area:auto}
+}
+@media (min-width:600px) and (max-width:999px){
+  .panel{display:grid;grid-template-columns:1.1fr 1fr;gap:0 40px;align-items:start}
+  .key{grid-template-columns:auto;gap:4px}
+  .answer{margin-top:0}
+  .demo .frame{min-height:380px}
+}
+@media (max-width:999px) and (max-height:500px){.demo .frame{min-height:236px}}
+@media (min-width:1000px){
+  .demo{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:clamp(24px,3vw,64px);padding:clamp(76px,11vh,120px) var(--edge) 36px}
+  .intro,.panel,.demo .frame,.demo .hint{padding-inline:0;margin-inline:0}
+  .intro{grid-area:1/1;width:min(620px,46vw);z-index:1}
+  .panel{grid-area:2/1;background:none;padding:26px 0 0}
+  .panel::before,.notice::before{display:none}
+  .demo::before{inset:0 48% 0 0;height:auto;background:linear-gradient(90deg,var(--night) 52%,#15212CCC 72%,#15212C00)}
+  .demo .frame{grid-area:1/2/3/3;min-height:0;margin:14px 0 40px}
+  .demo .hint{grid-area:2/2;align-self:end;padding:0}
+  .demo[data-view=home] .intro{display:block}
+  .demo[data-view=home]::before{background:linear-gradient(90deg,var(--night) 66%,#15212C00)}
+  .demo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--night) 24px,#15212C00 130px,#15212C00 calc(100% - 150px),var(--night) calc(100% - 30px))}
+  .demo[data-view=home] .frame{margin-right:400px}
+  .notice{grid-area:1/2/3/3;place-self:end;z-index:2;width:380px;padding:24px 26px 26px;border-radius:6px;background:var(--night-paper)}
+}
+@media (min-width:1000px) and (max-width:1239px){
+  /* 좁은 책상 화면에서는 조건 칸을 잠시 치우고 집을 크게 보여 준다 */
+  .demo[data-view=home] :is(.intro,.panel){display:none}
+  .demo[data-view=home] .frame{grid-column:1/3;margin-right:380px}
+  .demo[data-view=home]::before{opacity:0}
+  .notice{width:350px;padding:22px}
+}
+
+/* 3D를 못 쓰면 이 그림이 동네가 된다. 3D가 늦게 와도 2.5초 뒤에는 보인다 */
+.flat-village{position:absolute;inset:0;width:100%;height:calc(100% - 30px);opacity:0;animation:appear .6s 2.5s forwards}
+.flat-village .land path{fill:#1B2B37}
+.flat-village .land path+path{fill:#203240}
+.flat-village .land path+path+path{fill:#263A49}
+.gl .flat-village{display:none}
+.flat .flat-village{opacity:1;animation:none}
+.flat .flat-village use{transition:opacity .3s}
+@keyframes appear{to{opacity:1}}
+@media (scripting:none){
+  .flat-village{opacity:1;animation:none}
+  .me,.answer .go,.answer .fine,.hint,.do{display:none}
+}
