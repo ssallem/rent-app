@@ -1,8 +1,8 @@
-// LH 공고를 받아 앱이 읽는 파일(notices.json)로 바꾼다. 하루 세 번 GitHub Actions가 돌린다(workflow.yml).
+// LH 공고를 받아 앱이 읽는 파일(notices.json)로 바꾼다. 두 시간마다 GitHub Actions가 돌린다(workflow.yml).
 // 인증키는 공공데이터포털(data.go.kr)의 "한국토지주택공사_분양임대공고문 조회 서비스"에서 받는다. 앱에는 넣지 않는다.
 //   LH_SERVICE_KEY=... node fetch.mjs out/notices.json   파일 만들기
 //   LH_SERVICE_KEY=... node fetch.mjs --probe            받은 그대로 보기(칸 이름이 바뀌었을 때)
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,7 +13,7 @@ const KINDS = ['06', '13', '39'];
 /** 임대로 사는 집이 아닌 것. 06에는 어린이집 운영자 모집이, 39에는 분양이 섞여 온다. */
 const NOT_RENT = /어린이집|분양/;
 /** 상시모집은 거의 한 해 전에 올라온 것도 아직 받고 있다. */
-const PAGE_SIZE = 200, MAX_PAGES = 20, LOOK_BACK_DAYS = 365, TRIES = 8;
+const PAGE_SIZE = 200, MAX_PAGES = 20, LOOK_BACK_DAYS = 365, TRIES = 3, KEEP_HOURS = 36;
 /** 마감일을 모를 때 상태 글로 거른다. 문서에는 접수마감만 있지만 비슷한 말이 와도 끝난 공고로 본다. */
 const CLOSED = /마감|취소|종료/;
 const REGIONS = [
@@ -102,7 +102,15 @@ export const question = (key, kind, number, now) => new URLSearchParams({
   PAN_ST_DT: digits(plusDays(now, -LOOK_BACK_DAYS)), PAN_ED_DT: digits(now),
 });
 
-/** 접속이 가끔 끊겨서 여러 번 물어본다. GitHub에서 세 번 내리 실패한 적이 있다(2026-12-25). */
+/**
+ * 지금 있는 파일로 버텨도 되는가. GitHub의 컴퓨터 가운데 LH에 접속이 안 되는 것이 많다(2026-12-25에 세 번 가운데 두 번).
+ * 한 번 안 되면 그 컴퓨터에서는 계속 안 되므로, 자주 돌리고 다음 번에 맡긴다. 오래되면 실패로 끝내 메일이 오게 한다.
+ */
+export function canKeep(text, now) {
+  try { return now - new Date(JSON.parse(text).updated) < KEEP_HOURS * 3_600_000; } catch { return false; }
+}
+
+/** LH가 잠깐 멈추는 일이 있어 몇 번 더 물어본다. */
 async function page(key, kind, number, now) {
   for (let left = TRIES - 1; ; left -= 1) {
     try { return await ask(question(key, kind, number, now)); } catch (error) {
@@ -142,7 +150,12 @@ async function main([target]) {
   }
   const here = dirname(fileURLToPath(import.meta.url));
   const limits = JSON.parse(readFileSync(`${here}/limits.json`, 'utf8'));
-  const feed = build(await download(key, korea), limits, korea.toISOString().slice(0, 10), now.toISOString());
+  let pages;
+  try { pages = await download(key, korea); } catch (error) {
+    if (!existsSync(target) || !canKeep(readFileSync(target, 'utf8'), now)) throw error;
+    return console.log(`이번에는 받지 못했습니다. 있던 공고를 그대로 둡니다: ${error.message} ${error.cause?.code ?? ''}`);
+  }
+  const feed = build(pages, limits, korea.toISOString().slice(0, 10), now.toISOString());
   // 하나도 못 받았으면 어제 파일을 그대로 둔다. 빈 파일이 나가면 모든 사용자의 목록이 비어 버린다.
   if (feed.notices.length === 0) throw new Error('공고를 하나도 받지 못했습니다. 파일을 바꾸지 않습니다');
   mkdirSync(dirname(target), { recursive: true });
