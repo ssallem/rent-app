@@ -1,5 +1,5 @@
-# 공고 자료를 올리는 공개 저장소의 .github/workflows/feed.yml 로 둔다. fetch.mjs와 limits.json도 그 저장소에 함께 둔다.
-# 저장소 설정: Secrets에 LH_SERVICE_KEY, Pages는 main 브랜치의 /docs 폴더.
+# 공개 저장소(ssallem/rent-app) main 가지의 .github/workflows/feed.yml. node feed/public.mjs가 그 자리에 넣는다.
+# 저장소 설정에서 할 일은 하나: Secrets에 LH_SERVICE_KEY.
 name: feed
 on:
   schedule:
@@ -13,16 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
-          node-version: 22
-      - run: node fetch.mjs docs/notices.json
+          ref: gh-pages
+          path: site
+      - run: node fetch.mjs site/notices.json
         env:
           LH_SERVICE_KEY: ${{ secrets.LH_SERVICE_KEY }}
-      - run: |
+      - working-directory: site
+        run: |
           git config user.name "feed"
           git config user.email "feed@users.noreply.github.com"
-          git add docs/notices.json
+          git add notices.json
           git diff --cached --quiet || git commit -m "공고 자료 갱신"
           git push
