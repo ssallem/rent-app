@@ -1,0 +1,57 @@
+@font-face{font-family:"Wanted Sans";src:url("../fonts/wanted-sans.woff2") format("woff2");font-weight:400 800;font-display:swap}
+
+:root{
+  --brand:#2DC8B8;--sky:#DFE8EE;--paper:#F3F7F9;--ink:#14212B;--soft:#465764;--rule:#B6C4CE;--lit:#08695F;
+  --night:#15212C;--night-ink:#EEF4F8;--night-soft:#B3C3CE;--night-paper:#1D2C38;--night-rule:#354856;
+  --amber:#FFC876;
+  --edge:clamp(20px,4.4vw,96px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--night);scroll-padding-top:16px}
+body{margin:0;color:var(--night-ink);font:450 17px/1.7 "Wanted Sans",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2{margin:0;font-weight:680;line-height:1.18;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(32px,4.5vw,62px)}
+h2{font-size:clamp(30px,3.9vw,54px)}
+p,ul,ol,dl,dd,fieldset{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+b{font-weight:680}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--night-ink);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 동네는 화면에 붙어 있고 글이 그 위로 지나간다 */
+#stage{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease-out}
+.gl #stage{opacity:1}
+
+.top{position:absolute;inset:0 0 auto;z-index:2;display:flex;justify-content:space-between;align-items:center;height:60px;padding:0 var(--edge)}
+.brand{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:680;letter-spacing:-.03em}
+.brand svg{width:27px;height:25px}
+.state{font-size:15px;color:var(--night-soft)}
+.lead{color:var(--night-soft)}
+.fine,.hint{font-size:15px;line-height:1.6;color:var(--night-soft)}
+.tag{font-size:15px;line-height:1.5;color:var(--night-soft)}
+
+.go,.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:0 28px;border-radius:6px;font-size:19px;font-weight:640;letter-spacing:-.02em;text-decoration:none;cursor:pointer;transition:background-color .16s,transform .16s}
+.go{border:0;background:var(--brand);color:var(--ink)}
+.go:hover{background:#4AD6C8}
+.ghost{border:2px solid var(--night-ink);background:none;color:var(--night-ink)}
+.ghost:hover{background:#EEF4F81A}
+.go:active,.ghost:active{transform:translateY(1px)}
+.small{min-height:44px;padding:0 18px;font-size:16px}
+
+/* 그림 속의 집. 앱 아이콘과 같은 윤곽이다 */
+#mark path{stroke-width:3;stroke-linejoin:round}
+#mark .wall{fill:var(--wall,#F3F7F9);stroke:var(--wall,#F3F7F9)}
+#mark .roof{fill:var(--roof,var(--brand));stroke:var(--roof,var(--brand))}
+#mark .lamp-a{fill:var(--a,var(--amber))}
+#mark .lamp-b{fill:var(--b,var(--amber))}
+[data-lit]{--wall:#8FA3B1;--roof:#1F8F88;--a:#22323F;--b:#22323F}
+[data-lit=OK]{--wall:#F3F7F9;--roof:#2DC8B8;--a:#FFC876;--b:#FFC876}
+[data-lit=HOLD]{--wall:#B9C8D2;--roof:#27A79D;--a:#FFC876;--b:#22323F}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation-duration:1ms!important;animation-delay:0s!important}
+}
