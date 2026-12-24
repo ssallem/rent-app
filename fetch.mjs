@@ -149,4 +149,4 @@ async function main([target]) {
   console.log(`공고 ${feed.notices.length}건을 ${target}에 썼습니다`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).catch((error) => { console.error(error.message); process.exit(1); });
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).catch((error) => { console.error(error.message, error.cause?.code ?? ''); process.exit(1); });

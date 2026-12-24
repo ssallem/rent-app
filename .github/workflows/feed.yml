@@ -21,6 +21,8 @@ jobs:
       - run: node fetch.mjs site/notices.json
         env:
           LH_SERVICE_KEY: ${{ secrets.LH_SERVICE_KEY }}
+      - if: failure() # LH에 닿기는 하는지. 000이면 접속부터 막힌 것이다
+        run: for at in https://apis.data.go.kr/ http://apis.data.go.kr/ https://www.data.go.kr/; do curl -sS -o /dev/null -m 15 -w "$at %{http_code} connect %{time_connect}s\n" "$at" || true; done
       - working-directory: site
         run: |
           git config user.name "feed"
